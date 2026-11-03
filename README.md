@@ -13,6 +13,7 @@
 <p align="center">
   <a href="#-the-philosophy">Philosophy</a> •
   <a href="#-quick-install">Quick Install</a> •
+  <a href="#-always-on-enforcement">Enforcement</a> •
   <a href="#-comparison-with-vs-without">Comparison</a> •
   <a href="#-what-is-included">What's Included</a> •
   <a href="#-repository-structure">Structure</a> •
@@ -62,6 +63,20 @@ curl -sSL https://raw.githubusercontent.com/Khuirul-Huda/clean-principles/main/A
 
 ---
 
+## 🛡️ Always-On Enforcement & Lifecycle Hooks
+
+Unlike standard passive skills that sit dormant until explicitly invoked, `clean-principles` actively enforces quality gates on **every user prompt and session**:
+
+1. **Ambiguity Gate (`clarify-before-build`)**: If a prompt uses vague terms like *"simple"*, *"quick"*, *"clean"*, or *"production-ready"*, the agent halts unrequested expansion and asks 1 targeted clarifying question before writing code.
+2. **Lifecycle Hooks**:
+   - **Claude Code & Codex**: Automatically runs `SessionStart` (injecting full rules) and `UserPromptSubmit` (intercepting every prompt to detect domains and inject exact skill paths to read).
+   - **Antigravity (AGY)**: Registered via `gemini-extension.json` and `rules/core-principles.md` for active session injection.
+   - **Cursor**: Enforced globally across all workspaces via `.cursor/rules/clean-principles.mdc` (`alwaysApply: true`).
+3. **Mandatory Full-Skill Reading**: When tasks enter specific domains (Testing, Architecture, Design Patterns, SOLID, Clean Code, DRY/YAGNI), the agent is instructed to read the full `SKILL.md` before coding.
+4. **Pre-Output Verification Gate**: All generated functions are audited against the ≤ 3 parameter rule, Single Responsibility (SRP), file sizing limits, and no magic numbers before completion.
+
+---
+
 ## ⚖️ Comparison: With vs. Without `clean-principles`
 
 | Dimension | ❌ Without Plugin (Default AI Behavior) | ✅ With `clean-principles` |
@@ -81,31 +96,28 @@ curl -sSL https://raw.githubusercontent.com/Khuirul-Huda/clean-principles/main/A
 
 ````carousel
 ```python
-# ❌ BEFORE: Default AI Output (Arrow Anti-Pattern, Magic Numbers, Mixed Concerns)
-def enroll_student(student, course, db, mailer):
-    if student is not None:
-        if course.has_capacity():
-            if not student.has_disciplinary_record:
-                if applicant.gpa >= 3.5 and applicant.income < 5000000:
-                    db.execute("INSERT INTO enrollments VALUES (?, ?)", student.id, course.id)
-                    student.status = "ENROLLED"
-                    db.save(student)
-                    mailer.send(student.email, "Welcome", "Enrolled successfully")
-                    return True
-                else:
-                    return False
+# ❌ BEFORE: Default Agent Code (Messy, nested, mixed concerns, boolean flags)
+def handle_student(data, flag=False, retry=3):
+    if data:
+        if "id" in data and "courses" in data:
+            if flag == True:
+                # Magic numbers, deeply nested validation
+                if data["gpa"] >= 3.5 and data["income"] < 50000:
+                    for c in data["courses"]:
+                        if check_capacity(c) == True:
+                            db.query(f"INSERT INTO enrollments VALUES ({data['id']}, {c})")
+                            send_email(data["email"], "Enrolled in " + str(c))
+                        else:
+                            return None
             else:
-                return False
-        else:
-            raise Exception("Course full")
-    else:
-        return False
+                pass
+    return True
 ```
 <!-- slide -->
 ```python
-# ✅ AFTER: With clean-principles (Guard Clauses, CQS, Self-Documenting Predicates)
+# ✅ AFTER: With clean-principles (Flat guard clauses, typed, SRP, ≤ 3 params)
 MIN_GPA_THRESHOLD = 3.5
-MAX_FAMILY_INCOME = 5_000_000
+MAX_FAMILY_INCOME = 50_000
 
 def is_eligible(student: Student) -> bool:
     if student is None or student.has_disciplinary_record:
@@ -134,11 +146,14 @@ class EnrollmentService:
 
 ## 📦 What's Included
 
-### 🛡️ Always-On Rules (Loaded Every Turn)
-* **[`rules/core-principles.md`](./rules/core-principles.md):** Baseline standards for naming, function sizing, file line limits ($\le 300$ lines), guard clauses, error handling, and pre-commit checklists.
+### 🛡️ Always-On Rules & Hooks (Loaded Every Turn)
+* **[`rules/core-principles.md`](./rules/core-principles.md):** Baseline standards for naming, function sizing, file line limits ($\le 300$ lines), guard clauses, error handling, full-skill read triggers, and pre-commit checklists.
+* **[`hooks/claude-codex-hooks.json`](./hooks/claude-codex-hooks.json):** `SessionStart` and `UserPromptSubmit` lifecycle hooks with domain-aware skill injection.
+* **[`gemini-extension.json`](./gemini-extension.json):** Native Antigravity / Gemini CLI extension manifest.
+* **[`.cursor/rules/clean-principles.mdc`](./.cursor/rules/clean-principles.mdc):** Always-on Cursor rules with `alwaysApply: true`.
 * **[`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md):** Standard cross-agent configurations recognized across all major agent frameworks.
 
-### 🧠 7 On-Demand Principle Skills (Loaded Dynamically)
+### 🧠 7 Deep Principle Skills (Loaded Dynamically)
 
 | Skill | Trigger / When to Apply | Focus Areas |
 |---|---|---|
@@ -158,11 +173,13 @@ class EnrollmentService:
 clean-principles/
 ├── plugin.json                     # Antigravity (AGY) plugin manifest
 ├── package.json                    # npm / agentskills manifest
+├── gemini-extension.json           # Antigravity / Gemini CLI extension manifest
 ├── AGENTS.md                       # Always-on rules for universal AI agents
 ├── CLAUDE.md                       # Claude Code entry point
+├── hooks/                          # Claude Code & Codex lifecycle hooks
 ├── .claude-plugin/                 # Claude Code marketplace & plugin manifests
 ├── .agents/                        # Antigravity & Codex marketplace manifests
-├── .github/                        # Copilot CLI marketplace manifest
+├── .cursor/                        # Cursor alwaysApply rules
 ├── .cursor-plugin/                 # Cursor plugin manifest
 ├── .codex-plugin/                  # OpenAI Codex plugin manifest
 ├── rules/

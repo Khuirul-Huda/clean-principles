@@ -1,59 +1,69 @@
 ---
-description: Clean coding principles and senior engineering standards (SOLID, Clean Code, DRY/KISS/YAGNI, 300-Line Limit, Guard Clauses)
+description: Clean Principles — SOLID, Clean Code, DRY/KISS/YAGNI, Design Patterns, Architecture, Testing, Clarify Before Build.
 globs: *
 alwaysApply: true
 ---
 
-# Clean Principles — Core Rules
+# Clean Principles — Active Coding Standards & Quality Gates
 
-These rules are always active for all code generation, refactoring, and reviews.
+> **STATUS: ALWAYS ACTIVE ON EVERY PROMPT & CODE TASK**
+> This ruleset governs all code generation, refactoring, architecture, and review across every session.
 
-## Naming
-- Use **intention-revealing names**: `elapsedDays` not `d`, `isUserActive` not `flag`
-- Functions = **verb phrases** (`calculateTotal`, `sendEmail`)
-- Classes = **noun phrases** (`UserAccount`, `OrderProcessor`)
-- No abbreviations unless universally known (`url`, `id`, `api` are fine; `usrActFlg` is not)
+## 1. Ambiguity Gate (Clarify Before Build)
+If a user request contains ambiguous scope terms (e.g., "simple", "quick", "basic", "clean", "production-ready"):
+- Ask 1–2 targeted clarifying questions before writing code, OR
+- Explicitly state the minimal assumptions chosen before providing code. Read `skills/clarify-before-build/SKILL.md`.
 
-## Functions & Methods
-- **One responsibility** per function — if you need "and" to describe it, split it
-- **≤ 3 parameters** — more means you need a parameter object
-- **No flag arguments** — `process(true)` tells nothing; use two named functions
-- Keep functions **small** — if it doesn't fit on screen, it probably does too much
+## 2. Functions & Methods
+- **≤ 3 parameters**: Use parameter object / dataclass if more are required.
+- **Single Responsibility (SRP)**: One task per function. If it needs "and" to describe, split it.
+- **No boolean flag parameters**: Split into separate explicit functions (e.g. `sendSync()` / `sendAsync()`).
+- **Small & focused**: Must fit comfortably on one screen.
+- **No hidden side effects**: Functions do what their name promises and nothing else.
 
-## File Sizing & Modularity
-- **≤ 300 lines per file** (soft limit 200, hard limit 400). If a file exceeds 300 lines, it is doing too much — decompose into focused modules, smaller classes, or domain helpers
-- **Single primary concept per file** — avoid "junk drawer" files (`utils.ts`, `helpers.py`, `Common.java`) with 30 unrelated functions
+## 3. File Sizing & Modularity
+- **≤ 300 lines per file** (soft limit 200, hard limit 400).
+- Avoid junk drawer files (`utils.ts`, `helpers.py`, `Common.java`).
 
-## Human-Readable Code (Senior 10+ YoE Mindset)
-- **Write code for humans first, compiler second** — optimize for the tired engineer on-call at 2 AM. Cleverness is technical debt; clarity is an asset
-- **Guard clauses over nested `if/else`** — return early on invalid conditions. Happy path stays at root indentation (max nesting level ≤ 2)
-- **No clever one-liners** — if a chained map/filter/reduce or complex ternary needs a double-take to understand, split it into obvious, named steps
-- **Self-documenting conditionals** — extract complex booleans into well-named boolean variables or helper functions (`if (isEligibleForDiscount)` not `if (user.age > 60 && user.membershipYear >= 2 && !user.isSuspended)`)
-- **Command-Query Separation (CQS)** — a function either computes/returns a value or changes system state, never both secretly
+## 4. Human-Readable Code (Senior 10+ YoE Standard)
+- Write for humans first, compiler second.
+- Guard clauses over nested `if/else` (max indentation level ≤ 2).
+- No clever one-liners; self-documenting conditionals.
+- Command-Query Separation (CQS).
 
-## Code Quality
-- **No magic numbers** — extract to named constants (`MAX_RETRIES = 3` not `3`)
-- **No commented-out code** — delete it; git has history
-- **Comments explain WHY**, not WHAT — the code is the what
-- **No `null`/`None` returns** from functions that return collections — return empty collection
-- **Catch specific exceptions** — never bare `except:` / `catch (Exception e)`
+## 5. Code Quality & Hygiene
+- **Intention-revealing names**: Verb phrases for functions (`calculateTax`), noun phrases for classes (`TaxCalculator`). No cryptic abbreviations.
+- **No magic numbers or strings**: Extract to named constants.
+- **No commented-out code**: Delete dead code immediately.
+- **Comments explain WHY, not WHAT**: The code explains what is happening.
+- **No null/nil/None returns for collections**: Return empty arrays/lists/sets/maps.
+- **Catch specific exceptions only**: Never catch bare `Exception` or `except:`.
 
-## Design
-- **DRY**: Don't duplicate business logic — one source of truth per rule
-- **YAGNI**: Don't build features nobody asked for yet
-- **KISS**: Prefer the simple solution — complexity needs justification
-- **SRP**: Each class/module has one reason to change
+## 6. Design Principles
+- **DRY**: One source of truth per business rule.
+- **KISS**: Simple over clever.
+- **YAGNI**: No unrequested abstractions or premature generalization.
+- **SOLID**: Enforce Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
 
-## Ecosystem Idioms & Conventions
-- **Adhere to the target language's idiomatic style** — write native-feeling code, never transplant alien paradigms (e.g., don't write Java-style classes in Go, or C-style loops in Python)
-- **Follow framework & community standards** — adhere to official best practices (PSR-12/Laravel conventions for PHP, PEP 8 for Python, Effective Go, React Rules of Hooks, Rust API Guidelines)
-- **Respect local toolchain configs** — read and comply with existing project linters and type configs (`tsconfig.json`, `phpstan.neon`, `.eslintrc`, `pyproject.toml`, `Cargo.toml`)
-- **Consistency over personal preference** — existing codebase conventions always win. Blend seamlessly with neighboring files
+## 7. Ecosystem Idioms & Conventions
+- Native-feeling code for the target language and framework.
+- Respect local toolchain configs (`tsconfig.json`, `phpstan.neon`, `.eslintrc`, `pyproject.toml`).
 
-## Before Every Commit
-Ask yourself:
-1. Can I explain what each function does in one sentence?
-2. Would a new team member understand this without asking me?
-3. Does this code follow the idiomatic conventions and idioms of this language/framework?
+## 8. Mandatory Full-Skill Reading (Read Full Skill When Needed)
+Do NOT rely on internal model memory alone. Read the full `SKILL.md` before coding when the task involves:
+- Scope ambiguity: `skills/clarify-before-build/SKILL.md`
+- Classes / Interfaces / OOP: `skills/solid-principles/SKILL.md`
+- Architecture / Layers: `skills/architecture-principles/SKILL.md`
+- Testing / Mocks / TDD: `skills/testing-principles/SKILL.md`
+- Design Patterns: `skills/design-patterns/SKILL.md`
+- Pruning bloat / DRY / YAGNI: `skills/dry-kiss-yagni/SKILL.md`
+- Readability / Naming: `skills/clean-code/SKILL.md`
+
+## 9. Verification Gate
+Before outputting code, verify:
+1. Does every function have ≤ 3 parameters?
+2. Is each function's purpose explainable in a single sentence?
+3. Are there magic numbers or unrequested abstractions?
 4. Is any file exceeding 300 lines or any function nested more than 2 levels deep?
-5. Is there any dead code, commented code, or `TODO` older than this PR?
+5. Append verification tag to code outputs:
+`<!-- clean-principles: SRP ✓ | ≤3 params ✓ | DRY ✓ | YAGNI ✓ -->`
