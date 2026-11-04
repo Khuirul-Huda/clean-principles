@@ -4,8 +4,8 @@
 
 **Senior-level software engineering standards & architectural principles for AI coding agents.**
 
+[![npm version](https://img.shields.io/npm/v/clean-principles?style=flat-square&color=cb3837)](https://www.npmjs.com/package/clean-principles)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
-[![agentskills.io](https://img.shields.io/badge/agentskills.io-compatible-2ea44f?style=flat-square&logo=github)](https://agentskills.io)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](./CONTRIBUTING.md)
 [![Agents Supported](https://img.shields.io/badge/Agents-Claude_Code_•_Antigravity_•_Cursor_•_Copilot_•_Codex-8a2be2?style=flat-square)](https://github.com/Khuirul-Huda/clean-principles)
 [![GitHub Stars](https://img.shields.io/github/stars/Khuirul-Huda/clean-principles?style=flat-square&color=yellow)](https://github.com/Khuirul-Huda/clean-principles/stargazers)
@@ -178,7 +178,7 @@ class EnrollmentService:
 ```text
 clean-principles/
 ├── plugin.json                     # Antigravity (AGY) plugin manifest
-├── package.json                    # npm / agentskills manifest
+├── package.json                    # npm package manifest
 ├── gemini-extension.json           # Antigravity / Gemini CLI extension manifest
 ├── AGENTS.md                       # Always-on rules for universal AI agents
 ├── CLAUDE.md                       # Claude Code entry point
@@ -205,7 +205,7 @@ clean-principles/
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome!
-Skills follow the [agentskills.io specification](https://agentskills.io/specification). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (see [`CONTRIBUTING.md`](./CONTRIBUTING.md)).
+Skills follow standard AI agent skills specifications. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (see [`CONTRIBUTING.md`](./CONTRIBUTING.md)).
 
 ## 📄 License
 
