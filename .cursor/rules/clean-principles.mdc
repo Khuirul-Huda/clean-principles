@@ -65,5 +65,3 @@ Before outputting code, verify:
 2. Is each function's purpose explainable in a single sentence?
 3. Are there magic numbers or unrequested abstractions?
 4. Is any file exceeding 300 lines or any function nested more than 2 levels deep?
-5. Append verification tag to code outputs:
-`<!-- clean-principles: SRP ✓ | ≤3 params ✓ | DRY ✓ | YAGNI ✓ -->`

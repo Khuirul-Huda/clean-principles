@@ -112,10 +112,6 @@ function finish() {
       }
     };
 
-    if (isCodex) {
-      output.systemMessage = 'CLEAN_PRINCIPLES:ENFORCED';
-    }
-
     process.stdout.write(JSON.stringify(output));
   } catch (e) {
     // Silent fail

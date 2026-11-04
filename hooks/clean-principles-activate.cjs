@@ -39,7 +39,6 @@ if (isCopilot) {
   process.stdout.write(JSON.stringify({ additionalContext: instructions }));
 } else if (isCodex) {
   process.stdout.write(JSON.stringify({
-    systemMessage: "CLEAN_PRINCIPLES:ENFORCED",
     hookSpecificOutput: {
       hookEventName: "SessionStart",
       additionalContext: instructions
