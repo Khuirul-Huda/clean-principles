@@ -51,11 +51,17 @@ By default, AI coding agents write code that compiles, but is painful for humans
 | **Cursor / Windsurf** | Add `AGENTS.md` to your project root or workspace instructions. |
 | **OpenAI Codex** | `codex plugin marketplace add Khuirul-Huda/clean-principles`<br>`codex plugin add clean-principles@clean-principles` |
 | **GitHub Copilot CLI** | `copilot plugin marketplace add Khuirul-Huda/clean-principles`<br>`copilot plugin install clean-principles@clean-principles` |
-| **npm / agentskills** | `npx agentskills export clean-principles` |
+| **npm / npx (Universal)** | `npx clean-principles` |
 
-### 2. Universal / Project Root Install
+### 2. Universal / Project Root Install (CLI)
 
-For any AI tool or IDE reading `AGENTS.md` (Cursor, Aider, Windsurf, Cline), copy [`AGENTS.md`](./AGENTS.md) directly into your repository root:
+Run directly with `npx` to install `AGENTS.md`, `.cursor/rules/`, and `.agents/skills/` into your project root:
+
+```bash
+npx clean-principles
+```
+
+Or copy [`AGENTS.md`](./AGENTS.md) manually via curl:
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/Khuirul-Huda/clean-principles/main/AGENTS.md -o AGENTS.md

@@ -1,8 +1,11 @@
 {
   "name": "clean-principles",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Clean coding principles for AI agents: SOLID, Clean Code, DRY/KISS/YAGNI, Design Patterns, Architecture, Testing, and Clarify Before Build — language-agnostic, works with any AI coding agent.",
   "type": "module",
+  "bin": {
+    "clean-principles": "bin/cli.js"
+  },
   "keywords": [
     "skills",
     "clean-code",
@@ -26,6 +29,7 @@
     "url": "git+https://github.com/Khuirul-Huda/clean-principles.git"
   },
   "files": [
+    "bin/",
     "skills/",
     "rules/",
     "hooks/",
