@@ -20,6 +20,15 @@
   <a href="#-contributing">Contributing</a>
 </p>
 
+<br />
+
+<a href="./assets/clean-principles-promo.mp4">
+  <img src="./assets/clean-principles-promo.gif" alt="clean-principles promo video" width="800" />
+</a>
+
+<br />
+<sub>🎬 <em>Silent 1080p MP4 version: <a href="./assets/clean-principles-promo.mp4"><code>assets/clean-principles-promo.mp4</code></a> (no audio)</em></sub>
+
 </div>
 
 ---
@@ -177,6 +186,9 @@ class EnrollmentService:
 
 ```text
 clean-principles/
+├── assets/
+│   ├── clean-principles-promo.mp4  # Silent 1080p promotional video (no audio)
+│   └── clean-principles-promo.gif  # Inline animated preview for README
 ├── plugin.json                     # Antigravity (AGY) plugin manifest
 ├── package.json                    # npm package manifest
 ├── gemini-extension.json           # Antigravity / Gemini CLI extension manifest
