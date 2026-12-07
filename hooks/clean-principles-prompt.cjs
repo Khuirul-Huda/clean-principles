@@ -22,6 +22,12 @@ const SKILL_MAP = [
     instruction: 'Ambiguous scope detected. Halt unrequested assumptions and ask 1 targeted clarifying question before writing code. Read full skill:'
   },
   {
+    name: 'rigorous-engineering',
+    relPath: 'skills/rigorous-engineering/SKILL.md',
+    triggers: [/\b(debug|debugging|bug|fix|error|issue|cache|caching|swr|defer|stale|auth|security|race|concurrency|review|audit|trade[- ]?off|workaround|shortcut|slop|broken|fail|why)\b/i],
+    instruction: 'Debugging/Review/Risky boundary task detected. Reject band-aid shortcuts and sycophancy; audit root cause & failure modes. Read full skill:'
+  },
+  {
     name: 'testing-principles',
     relPath: 'skills/testing-principles/SKILL.md',
     triggers: [/\b(test|tests|testing|mock|stub|unit[- ]test|integration[- ]test|e2e|tdd|assert)\b/i],
@@ -88,13 +94,14 @@ function finish() {
     }
   }
 
-  let reminder = 'CLEAN PRINCIPLES ACTIVE: Functions ≤ 3 params, SRP (one task), no magic numbers, DRY/KISS/YAGNI.';
+  let reminder = 'CLEAN PRINCIPLES ACTIVE: Functions ≤ 3 params, SRP, no magic numbers, DRY/KISS/YAGNI, root-cause only (no shortcuts/sycophancy).';
   if (matchedSkills.length > 0) {
     reminder += '\n' + matchedSkills.join('\n');
   } else {
     reminder += `\nSkills Directory: ${skillsDir}`;
     reminder += '\nIf unsure which principle or pattern applies, inspect the skills directory or read the relevant skill before coding:';
     reminder += `\n- ${path.join(skillsDir, 'clarify-before-build/SKILL.md')} (ambiguous scope: "simple", "clean", "production-ready")`;
+    reminder += `\n- ${path.join(skillsDir, 'rigorous-engineering/SKILL.md')} (debugging, caching/auth boundaries, anti-sycophancy, root-cause fixes)`;
     reminder += `\n- ${path.join(skillsDir, 'solid-principles/SKILL.md')} (OOP, classes, interfaces, decoupling)`;
     reminder += `\n- ${path.join(skillsDir, 'architecture-principles/SKILL.md')} (system structure, layers, boundaries)`;
     reminder += `\n- ${path.join(skillsDir, 'testing-principles/SKILL.md')} (TDD, FIRST, AAA, mocks, pyramid)`;
@@ -102,7 +109,7 @@ function finish() {
     reminder += `\n- ${path.join(skillsDir, 'dry-kiss-yagni/SKILL.md')} (pruning bloat, duplication, KISS, YAGNI)`;
     reminder += `\n- ${path.join(skillsDir, 'clean-code/SKILL.md')} (naming, small functions, readability)`;
   }
-  reminder += '\nVerify compliance before outputting code.';
+  reminder += '\nRead first, check edge cases/failure modes, verify with real checks after the last edit.';
 
   try {
     const output = {

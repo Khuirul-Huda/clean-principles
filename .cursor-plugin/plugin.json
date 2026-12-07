@@ -1,7 +1,7 @@
 {
   "name": "clean-principles",
   "displayName": "Clean Principles",
-  "description": "Clean coding principles for Cursor: SOLID, Clean Code, DRY/KISS/YAGNI, Design Patterns, Architecture, Testing, and Clarify Before Build — language-agnostic.",
+  "description": "Clean coding principles for Cursor: SOLID, Clean Code, DRY/KISS/YAGNI, Design Patterns, Architecture, Testing, Rigorous Engineering, and Clarify Before Build — language-agnostic.",
   "version": "1.2.0",
   "author": {
     "name": "Khuirul Huda",
@@ -15,6 +15,7 @@
   "keywords": [
     "skills",
     "clean-code",
+    "rigorous-engineering",
     "solid",
     "design-patterns",
     "architecture",

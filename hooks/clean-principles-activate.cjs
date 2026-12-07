@@ -32,6 +32,7 @@ ACTIVE ON EVERY PROMPT:
 2. Functions: Maximum 3 parameters. Single responsibility. No flag parameters.
 3. Code Quality: Intention-revealing names. No magic numbers. No commented-out code. Catch specific exceptions. Return empty collections instead of null.
 4. Design: DRY (one source of truth), KISS (simple over clever), YAGNI (no unrequested abstractions), SOLID principles.
+5. Rigor: Fix root causes (never band-aid shortcuts), push back on flawed premises with evidence, audit failure modes, verify after final edit.
 `;
 }
 

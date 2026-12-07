@@ -1,6 +1,6 @@
 {
   "name": "clean-principles",
   "version": "1.2.0",
-  "description": "Clean coding principles for AI agents: SOLID, Clean Code, DRY/KISS/YAGNI, Design Patterns, Architecture, Testing, and Clarify Before Build.",
+  "description": "Clean coding principles for AI agents: SOLID, Clean Code, DRY/KISS/YAGNI, Design Patterns, Architecture, Testing, Rigorous Engineering, and Clarify Before Build.",
   "contextFileName": "AGENTS.md"
 }

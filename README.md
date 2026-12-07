@@ -87,8 +87,9 @@ Unlike standard passive skills that sit dormant until explicitly invoked, `clean
    - **Claude Code & Codex**: Automatically runs `SessionStart` (injecting full rules) and `UserPromptSubmit` (intercepting every prompt to detect domains and inject exact skill paths to read).
    - **Antigravity (AGY)**: Registered via `gemini-extension.json` and `rules/core-principles.md` for active session injection.
    - **Cursor**: Enforced globally across all workspaces via `.cursor/rules/clean-principles.mdc` (`alwaysApply: true`).
-3. **Mandatory Full-Skill Reading**: When tasks enter specific domains (Testing, Architecture, Design Patterns, SOLID, Clean Code, DRY/YAGNI), the agent is instructed to read the full `SKILL.md` before coding.
-4. **Pre-Output Verification Gate**: All generated functions are audited against the ≤ 3 parameter rule, Single Responsibility (SRP), file sizing limits, and no magic numbers before completion.
+3. **Mandatory Full-Skill Reading**: When tasks enter specific domains (Debugging/Reviews, Testing, Architecture, Design Patterns, SOLID, Clean Code, DRY/YAGNI), the agent is instructed to read the full `SKILL.md` before coding.
+4. **Engineering Rigor & Anti-Sycophancy Gate**: Rejects band-aid shortcuts, tests flawed assumptions objectively, audits failure modes/cache/auth boundaries, and requires proof from real checks run after the last edit.
+5. **Pre-Output Verification Gate**: All generated functions are audited against the ≤ 3 parameter rule, Single Responsibility (SRP), file sizing limits, root-cause quality, and post-edit verification before completion.
 
 ---
 
@@ -103,6 +104,7 @@ Unlike standard passive skills that sit dormant until explicitly invoked, `clean
 | **Ambiguous Prompts** | Speculative code expansion; outputs 1,500+ tokens of hybrid guesswork. | **Clarify before build**: Asks 1 concise spectrum question (~120 tokens) before touching code. |
 | **Error Handling** | Swallows errors (`except: return None`) or raises generic `Exception`. | Specific custom domain exceptions, fails fast, returns empty collections instead of `null`/`None`. |
 | **Over-Engineering** | Generates premature factories and abstract bridges for simple 20-line scripts. | Pragmatic guardrails: explicit *"When NOT to apply"* rules (KISS > patterns for small scripts). |
+| **Shortcuts & Sycophancy** | Agrees blindly (*"You're right!"*), applies broad band-aid hacks, skips edge cases & real verification. | **Rigorous Engineering**: Fixes root causes, pushes back on flawed premises, audits boundaries, verifies after final edit. |
 | **Testability** | Tight coupling to external services; hard to test without heavy mocks. | Inverted dependencies allow blazing fast, in-memory unit testing. |
 
 ---
@@ -168,10 +170,11 @@ class EnrollmentService:
 * **[`.cursor/rules/clean-principles.mdc`](./.cursor/rules/clean-principles.mdc):** Always-on Cursor rules with `alwaysApply: true`.
 * **[`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md):** Standard cross-agent configurations recognized across all major agent frameworks.
 
-### 🧠 7 Deep Principle Skills (Loaded Dynamically)
+### 🧠 8 Deep Principle Skills (Loaded Dynamically)
 
 | Skill | Trigger / When to Apply | Focus Areas |
 |---|---|---|
+| [`rigorous-engineering`](./skills/rigorous-engineering/SKILL.md) | Debugging, bugfixes, reviews, caching/auth/concurrency trade-offs | Root-Cause Fixes, Anti-Sycophancy Pushback, Boundary Audit, Proof-Based Completion |
 | [`clean-code`](./skills/clean-code/SKILL.md) | Naming, writing functions, refactoring messy code | 300-Line Rule, Guard Clauses, Senior 10+ YoE Standard, Ecosystem Idioms |
 | [`solid-principles`](./skills/solid-principles/SKILL.md) | Designing classes/modules, interfaces, coupling | SRP, OCP, LSP, ISP, Dependency Inversion (DIP) |
 | [`dry-kiss-yagni`](./skills/dry-kiss-yagni/SKILL.md) | Seeing duplication, premature abstraction | Single Source of Truth, Simplest Solution, No "Just-in-Case" code |
@@ -202,7 +205,8 @@ clean-principles/
 ├── .codex-plugin/                  # OpenAI Codex plugin manifest
 ├── rules/
 │   └── core-principles.md          # Baseline always-on rules (300 lines, guard clauses)
-└── skills/                         # 7 comprehensive principle skills
+└── skills/                         # 8 comprehensive principle skills
+    ├── rigorous-engineering/       # Root-cause fixes, anti-sycophancy & verification
     ├── clean-code/
     ├── solid-principles/
     ├── dry-kiss-yagni/

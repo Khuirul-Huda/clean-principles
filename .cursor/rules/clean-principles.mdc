@@ -49,9 +49,15 @@ If a user request contains ambiguous scope terms (e.g., "simple", "quick", "basi
 - Native-feeling code for the target language and framework.
 - Respect local toolchain configs (`tsconfig.json`, `phpstan.neon`, `.eslintrc`, `pyproject.toml`).
 
-## 8. Mandatory Full-Skill Reading (Read Full Skill When Needed)
+## 8. Engineering Rigor, Root-Cause & Anti-Sycophancy
+- **Root cause over band-aids**: Fix underlying mechanisms cleanly; never suppress checks (`@ts-ignore`, empty `catch`) or nuke valid caching/guards to mask symptoms.
+- **Anti-sycophancy**: Challenge flawed assumptions or suboptimal workarounds with concrete technical evidence.
+- **Read first & verify**: Inspect actual callers/headers/configs before editing; run checks after the last edit before claiming done.
+
+## 9. Mandatory Full-Skill Reading (Read Full Skill When Needed)
 Do NOT rely on internal model memory alone. Read the full `SKILL.md` before coding when the task involves:
 - Scope ambiguity: `skills/clarify-before-build/SKILL.md`
+- Debugging / Reviews / Caching / Auth / Trade-offs: `skills/rigorous-engineering/SKILL.md`
 - Classes / Interfaces / OOP: `skills/solid-principles/SKILL.md`
 - Architecture / Layers: `skills/architecture-principles/SKILL.md`
 - Testing / Mocks / TDD: `skills/testing-principles/SKILL.md`
@@ -59,9 +65,10 @@ Do NOT rely on internal model memory alone. Read the full `SKILL.md` before codi
 - Pruning bloat / DRY / YAGNI: `skills/dry-kiss-yagni/SKILL.md`
 - Readability / Naming: `skills/clean-code/SKILL.md`
 
-## 9. Verification Gate
+## 10. Verification Gate
 Before outputting code, verify:
 1. Does every function have ≤ 3 parameters?
 2. Is each function's purpose explainable in a single sentence?
 3. Are there magic numbers or unrequested abstractions?
 4. Is any file exceeding 300 lines or any function nested more than 2 levels deep?
+5. Does it fix the root cause, handle failure modes/boundaries, and pass real checks after the last edit?

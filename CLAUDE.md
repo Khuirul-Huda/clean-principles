@@ -83,13 +83,22 @@
 
 ---
 
-## 9. Mandatory Full-Skill Reading (Read Full Skill When Needed)
+## 9. Engineering Rigor, Root-Cause & Anti-Sycophancy
+
+- **Root cause over band-aids**: Never mask symptoms or dismantle valid architecture with broad shortcuts (e.g., nuking whole-page caching instead of scoping `no-store` to partial/deferred requests, suppressing checks with `@ts-ignore`/`any`, empty `catch`, or hardcoded test pass-throughs).
+- **Anti-sycophancy & honest pushback**: Never blindly validate flawed premises or suboptimal fixes just to agree. Evaluate technically against actual code/headers/state and push back with concrete trade-offs.
+- **Read first, verify before claiming done**: Inspect real callers, configs, and request lifecycles before proposing fixes; run relevant lint/typecheck/tests after your final edit and report exact verified scope.
+
+---
+
+## 10. Mandatory Full-Skill Reading (Read Full Skill When Needed)
 
 **Do not rely on memory or general LLM training weights.** When a task enters any of the following domains, the agent MUST read the corresponding full `SKILL.md` using the file-reading tool (`read_file`, `View`, etc.) BEFORE generating code or making architectural decisions:
 
 | Domain / Task Trigger | When to Read Full Skill | Relative File Path |
 |---|---|---|
 | **`clarify-before-build`** | Requirements contain ambiguous scope words (`"simple"`, `"quick"`, `"clean"`, `"production-ready"`). | `skills/clarify-before-build/SKILL.md` |
+| **`rigorous-engineering`** | Debugging, bugfixes, reviews, caching/auth/concurrency issues, or architecture trade-offs. | `skills/rigorous-engineering/SKILL.md` |
 | **`solid-principles`** | Designing/refactoring classes, interfaces, inheritance, or high coupling. | `skills/solid-principles/SKILL.md` |
 | **`architecture-principles`** | Designing system structure, service/module boundaries, layers, or hexagonal arch. | `skills/architecture-principles/SKILL.md` |
 | **`testing-principles`** | Writing, fixing, or designing unit/integration tests or test doubles. | `skills/testing-principles/SKILL.md` |
@@ -104,10 +113,11 @@
 
 ---
 
-## 10. Pre-Output Verification Gate
+## 11. Pre-Output Verification Gate
 
 Before completing any code generation or edit, verify:
 1. Does every function have ≤ 3 parameters?
 2. Is each function's purpose explainable in a single sentence?
 3. Are there magic numbers or unrequested abstractions?
 4. Is any file exceeding 300 lines or any function nested more than 2 levels deep?
+5. Does this fix the root cause (not a band-aid shortcut), handle failure modes/boundaries, and pass real checks run after the last edit?
