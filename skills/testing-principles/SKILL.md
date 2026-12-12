@@ -10,7 +10,7 @@ Principles for writing tests that give confidence without becoming a maintenance
 ## The Testing Pyramid
 
 ```
-        ▲  E2E / Integration   (few, slow, high confidence)
+        ▲  E2E Tests           (few, slow, high confidence)
        ▲▲▲  Integration Tests  (some, moderate speed)
       ▲▲▲▲▲  Unit Tests        (many, fast, isolated)
 ```
@@ -132,8 +132,9 @@ email_service.send_confirmation.assert_called_once_with(order)
 3. **Refactor:** Clean up, keeping tests green
 
 ```
-❌ Write code → Write tests   (tests document what you wrote, not what you want)
-✅ Write test → Write code    (tests drive the design)
+Preferred: Write test → Write code   (tests drive the design)
+Allowed:   Write code → Write tests  — but make each new test fail once (break the code or the
+           assertion) to prove it can. A test that has never failed proves nothing.
 ```
 
 **TDD benefit:** Forces small, focused functions. Hard-to-test code = bad design signal.
