@@ -1,6 +1,6 @@
 ---
 name: clarify-before-build
-description: Use when a task contains ambiguous scope words like "production-ready", "simple", "basic", "quick", "proper", or "clean" — before writing any code.
+description: Use when a task contains ambiguous scope words like "production-ready", "simple", "basic", "quick", "proper", "clean", or "make it work" — before writing any code.
 ---
 
 # Clarify Before Build
@@ -27,7 +27,8 @@ Stop and ask when the request contains:
 | "quick" | Throwaway prototype or will this live in the codebase? |
 | "proper" / "clean" | Their definition, not yours |
 | "make it work" | Just the happy path, or error cases too? |
-| No qualifier at all | Assume simple until told otherwise |
+
+No trigger words and a clear task? Don't ask — build the simplest correct version and say what you left out (see below).
 
 ## The Ask
 
@@ -61,6 +62,16 @@ Which direction?"
 ```
 
 This is faster than free-form answers and surfaces assumptions immediately.
+
+## Interactive vs. Non-Interactive
+
+Asking only helps when someone can answer.
+
+| Context | What to do |
+|---|---|
+| A person is in the loop and the answer would change the structure | Ask the one question (or offer the two endpoints). |
+| Headless run, subagent, CI, or the user said "don't ask" / "just do it" | Don't block. State your assumptions in the first lines, build the minimal version, list what you left out. |
+| The answer wouldn't change much | Don't ask — pick the simpler option and say so. |
 
 ## When NOT to Ask
 
