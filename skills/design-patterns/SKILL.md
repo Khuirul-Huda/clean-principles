@@ -9,9 +9,11 @@ Proven solutions to recurring design problems. Use patterns when you recognize t
 
 > **Warning:** Patterns add complexity. Only apply when the problem is actually recurring.
 
+> **Language note:** Most patterns come from class-based languages. Where functions are first-class (Python, JS/TS, Go, Kotlin), Strategy, Command, Observer, and Factory are often just a function or a dict of functions — don't build a class hierarchy where a callable will do. The examples below are Python.
+
 ## Creational — How Objects Are Created
 
-### Factory Method
+### Factory
 **Problem:** Caller shouldn't know which concrete class to instantiate.
 ```python
 # Instead of: notification = EmailNotification(msg)
@@ -21,11 +23,12 @@ class NotificationFactory:
     _registry = {"email": EmailNotification, "sms": SMSNotification}
 
     @classmethod
-    def create(cls, type: str, message: str) -> Notification:
-        if type not in cls._registry:
-            raise ValueError(f"Unknown notification type: {type}")
-        return cls._registry[type](message)
+    def create(cls, kind: str, message: str) -> Notification:
+        if kind not in cls._registry:
+            raise ValueError(f"Unknown notification kind: {kind}")
+        return cls._registry[kind](message)
 ```
+> This is a *Simple (static) Factory*. GoF's **Factory Method** is the subclass variant: a base class declares `create_notification()` and subclasses override it to choose the concrete class. Reach for that only when such a hierarchy already exists; a registry of callables is usually enough.
 
 ### Builder
 **Problem:** Object needs many optional parameters (telescoping constructor).
@@ -41,27 +44,46 @@ query = (QueryBuilder("users")
 ### Singleton
 **Problem:** Exactly one instance needed (config, connection pool).
 ```python
-class Config:
-    _instance = None
-
-    def __new__(cls):
-        if not cls._instance:
-            cls._instance = super().__new__(cls)
-        return cls._instance
+# Python idiom: a module is already a singleton — build the instance once, at import time.
+# config.py
+settings = Settings.load()      # elsewhere: from config import settings
 ```
-⚠️ The naive implementation above is NOT thread-safe. Use a lock in multi-threaded environments:
+If creation must be lazy, guard it with a lock (double-checked):
 ```python
 import threading
-class Config:
-    _instance = None
-    _lock = threading.Lock()
-    def __new__(cls):
-        with cls._lock:
-            if not cls._instance:
-                cls._instance = super().__new__(cls)
-        return cls._instance
+
+_lock = threading.Lock()
+_pool: ConnectionPool | None = None
+
+def get_pool() -> ConnectionPool:
+    global _pool
+    if _pool is None:
+        with _lock:
+            if _pool is None:
+                _pool = ConnectionPool.connect()
+    return _pool
 ```
-⚠️ Avoid for anything testable — singletons make tests order-dependent.
+⚠️ A singleton is still global state. Prefer passing the instance in (dependency injection), and avoid it for anything testable — singletons make tests order-dependent.
+
+---
+
+## Data Access — not GoF (from PoEAA / DDD)
+
+### Repository
+**Problem:** Decouple business logic from data access.
+```python
+class UserRepository(ABC):
+    @abstractmethod
+    def find_by_id(self, id: int) -> User: ...
+    @abstractmethod
+    def save(self, user: User) -> None: ...
+
+class SQLUserRepository(UserRepository):
+    def find_by_id(self, id: int) -> User:
+        row = self.db.query("SELECT * FROM users WHERE id = ?", id)
+        return User.from_row(row)
+```
+The second implementation is the in-memory fake your tests use — that is what justifies the interface.
 
 ---
 
@@ -84,30 +106,18 @@ class LegacyUserAdapter:
 ### Decorator
 **Problem:** Add behavior without modifying the original class.
 ```python
-class LoggingRepository:
-    def __init__(self, repo: UserRepository):
-        self._repo = repo
+class LoggingUserRepository(UserRepository):  # same interface as the repository it wraps
+    def __init__(self, inner: UserRepository):
+        self._inner = inner
 
-    def find(self, id: int) -> User:
-        logger.info(f"Finding user {id}")
-        result = self._repo.find(id)
-        logger.info(f"Found: {result}")
-        return result
-```
-
-### Repository
-**Problem:** Decouple business logic from data access.
-```python
-class UserRepository(ABC):
-    @abstractmethod
-    def find_by_id(self, id: int) -> User: ...
-    @abstractmethod
-    def save(self, user: User) -> None: ...
-
-class SQLUserRepository(UserRepository):
     def find_by_id(self, id: int) -> User:
-        row = self.db.query("SELECT * FROM users WHERE id = ?", id)
-        return User.from_row(row)
+        logger.info("Finding user %s", id)
+        user = self._inner.find_by_id(id)
+        logger.info("Found: %s", user)
+        return user
+
+    def save(self, user: User) -> None:
+        self._inner.save(user)
 ```
 
 ### Facade
@@ -125,17 +135,22 @@ class PaymentFacade:
 ### Proxy
 **Problem:** Control access to an object — add caching, auth, or lazy loading transparently.
 ```python
-class CachedUserRepository:
-    def __init__(self, repo: UserRepository, cache: Cache):
-        self._repo, self._cache = repo, cache
+class CachedUserRepository(UserRepository):
+    def __init__(self, inner: UserRepository, cache: Cache):
+        self._inner, self._cache = inner, cache
 
     def find_by_id(self, id: int) -> User:
         if user := self._cache.get(f"user:{id}"):
             return user
-        user = self._repo.find_by_id(id)
+        user = self._inner.find_by_id(id)
         self._cache.set(f"user:{id}", user)
         return user
+
+    def save(self, user: User) -> None:
+        self._inner.save(user)
+        self._cache.delete(f"user:{user.id}")  # a cache that never invalidates serves stale data
 ```
+**Decorator vs Proxy:** same shape (wrap an object with the same interface), different intent. A Decorator *adds behavior* that the caller opts into by composing it; a Proxy *controls access* to its subject (caching, auth, lazy loading) and is meant to be invisible to the caller.
 
 ---
 
@@ -144,12 +159,14 @@ class CachedUserRepository:
 ### Observer / Event
 **Problem:** Notify multiple objects when state changes, without tight coupling.
 ```python
+from typing import Any, Callable
+
 class EventBus:
     def __init__(self):
-        self._handlers: dict[str, list[Callable]] = {}
+        self._handlers: dict[str, list[Callable[[Any], None]]] = {}
 
-    def subscribe(self, event: str, handler: Callable): ...
-    def publish(self, event: str, data: any): ...
+    def subscribe(self, event: str, handler: Callable[[Any], None]) -> None: ...
+    def publish(self, event: str, data: Any) -> None: ...
 
 # OrderService doesn't know about EmailService, InventoryService, etc.
 event_bus.publish("order.placed", order)
@@ -165,6 +182,7 @@ class PaymentProcessor:
     def charge(self, amount: float):
         self._strategy.process(amount)  # Stripe, PayPal, Crypto — all the same interface
 ```
+In Python/JS the strategy can simply be a function: `PaymentProcessor(process=stripe_charge)`.
 
 ### Command
 **Problem:** Encapsulate requests as objects (for undo/queue/logging).
@@ -184,7 +202,7 @@ class MoveCommand(Command):
 **Problem:** An algorithm's structure is fixed, but specific steps vary per subclass.
 ```python
 class ReportGenerator(ABC):
-    def generate(self) -> str:       # fixed skeleton — not overridable
+    def generate(self) -> str:       # fixed skeleton — subclasses override the steps, not this
         data = self.fetch_data()
         return self.format(data)
 
@@ -205,7 +223,7 @@ class CSVReport(ReportGenerator):
 
 | Situation | Pattern |
 |-----------|---------|
-| Creating objects based on type/condition | Factory Method |
+| Creating objects based on type/condition | Factory |
 | Complex object construction | Builder |
 | Incompatible interface | Adapter |
 | Add behavior non-invasively | Decorator |
@@ -221,7 +239,7 @@ class CSVReport(ReportGenerator):
 
 | Signal in your code | Introduce |
 |---------------------|-----------|
-| if/elif grows every time you add a new type | Factory Method |
+| if/elif grows every time you add a new type | Factory |
 | Constructor keeps gaining optional parameters | Builder |
 | Need to add logging/caching/auth to many classes | Decorator or Proxy |
 | Multiple services react to the same event | Observer |
@@ -237,3 +255,4 @@ class CSVReport(ReportGenerator):
 | Observer with 1 subscriber | Just call the method |
 | Singleton everywhere | You're hiding global state |
 | Strategy with 1 strategy | Premature flexibility |
+| Repository with no test fake and no second store | An interface nobody needs yet |
