@@ -6,6 +6,16 @@
   "bin": {
     "clean-principles": "bin/cli.js"
   },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build-rules.mjs",
+    "sync:versions": "node scripts/sync-versions.mjs",
+    "check": "node scripts/build-rules.mjs --check && node scripts/sync-versions.mjs --check",
+    "prepublishOnly": "npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "keywords": [
     "skills",
     "clean-code",
@@ -31,6 +41,7 @@
   },
   "files": [
     "bin/",
+    "lib/",
     "skills/",
     "rules/",
     "hooks/",
@@ -40,7 +51,6 @@
     ".cursor/",
     ".cursor-plugin/",
     ".codex-plugin/",
-    ".cursor/",
     ".agents/",
     "CLAUDE.md",
     "AGENTS.md",
