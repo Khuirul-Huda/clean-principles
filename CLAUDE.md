@@ -1,22 +1,27 @@
+<!-- GENERATED from rules/source/core-principles.md by "npm run build". Do not edit directly. -->
+
 # Clean Principles — Active Coding Standards & Quality Gates
 
 > **STATUS: ALWAYS ACTIVE ON EVERY PROMPT & CODE TASK**
 > This ruleset governs all code generation, refactoring, architecture, and review across every session. Never drift back to unprincipled, bloated, or unverified code.
+>
+> **Precedence:** explicit user instruction › the project's existing conventions (§8) › these rules. If you deviate from a rule, say so in one line.
 
 ---
 
 ## 1. Ambiguity Gate (Clarify Before Build)
 
 **Stop and ask before writing code when requirements are ambiguous.**
-- **Trigger words**: `"simple"`, `"quick"`, `"basic"`, `"clean"`, `"proper"`, `"production-ready"`.
+- **Trigger words**: `"simple"`, `"quick"`, `"basic"`, `"clean"`, `"proper"`, `"production-ready"`, `"make it work"`.
 - **Action**: Ask 1 targeted clarifying question to disambiguate scope before writing code, OR explicitly state the minimal assumptions chosen before providing code. Read `skills/clarify-before-build/SKILL.md`.
+- **Don't block when asking can't help**: in headless, subagent, or CI runs, or when the user said not to ask, state your assumptions first and build the minimal version. A request that is already clearly scoped needs no question, even if it contains a trigger word.
 - **Prevent over-engineering**: Never assume "production-ready" justifies adding unrequested frameworks, complex layers, or unneeded dependencies.
 
 ---
 
 ## 2. Functions & Methods
 
-- **≤ 3 parameters**: Any function requiring > 3 parameters must use a parameter object, options map, or dataclass.
+- **≤ 3 parameters**: Any function requiring > 3 parameters must use a parameter object, options map, or dataclass. For constructors that receive injected dependencies, more than ~3 is an SRP smell: split the class instead of bundling dependencies into a context object.
 - **One responsibility (SRP)**: One task per function. If you need "and" to describe what it does, split it.
 - **No boolean flag parameters**: Never pass `process(true)`. Use two named functions (`processSync()` / `processAsync()`).
 - **Small & focused**: Keep functions small enough to understand in one glance.
@@ -85,7 +90,7 @@
 
 ## 9. Engineering Rigor, Root-Cause & Anti-Sycophancy
 
-- **Root cause over band-aids**: Never mask symptoms or dismantle valid architecture with broad shortcuts (e.g., nuking whole-page caching instead of scoping `no-store` to partial/deferred requests, suppressing checks with `@ts-ignore`/`any`, empty `catch`, or hardcoded test pass-throughs).
+- **Root cause over band-aids**: Never mask symptoms or dismantle valid architecture with broad shortcuts (e.g., disabling a cache for a whole page instead of scoping the bypass to the stale request variant, suppressing checks with `@ts-ignore`/`any`, empty `catch`, or hardcoded test pass-throughs).
 - **Anti-sycophancy & honest pushback**: Never blindly validate flawed premises or suboptimal fixes just to agree. Evaluate technically against actual code/headers/state and push back with concrete trade-offs.
 - **Read first, verify before claiming done**: Inspect real callers, configs, and request lifecycles before proposing fixes; run relevant lint/typecheck/tests after your final edit and report exact verified scope.
 
@@ -93,7 +98,7 @@
 
 ## 10. Mandatory Full-Skill Reading (Read Full Skill When Needed)
 
-**Do not rely on memory or general LLM training weights.** When a task enters any of the following domains, the agent MUST read the corresponding full `SKILL.md` using the file-reading tool (`read_file`, `View`, etc.) BEFORE generating code or making architectural decisions:
+**Do not rely on memory or general LLM training weights.** When a task enters any of the following domains, the agent MUST read the corresponding full `SKILL.md` using the file-reading tool (`read_file`, `View`, etc.) BEFORE generating code or making architectural decisions. Read each skill once per session; read it again only after the context was compacted or when the task moves to a different domain.
 
 | Domain / Task Trigger | When to Read Full Skill | Relative File Path |
 |---|---|---|
@@ -104,10 +109,10 @@
 | **`testing-principles`** | Writing, fixing, or designing unit/integration tests or test doubles. | `skills/testing-principles/SKILL.md` |
 | **`design-patterns`** | Evaluating or implementing design patterns (Factory, Strategy, Observer, Repository, etc.). | `skills/design-patterns/SKILL.md` |
 | **`dry-kiss-yagni`** | Eliminating duplication, over-engineering, unnecessary abstractions, or boilerplate. | `skills/dry-kiss-yagni/SKILL.md` |
-| **`clean-code`** | Naming, small functions, formatting, and readability refactors. | `skills/clean-code/SKILL.md` |
+| **`clean-code`** | Naming, small functions, formatting, readability refactors, and language/framework idioms. | `skills/clean-code/SKILL.md` |
 
 ### Rationalization Red Flags (STOP and READ the skill file):
-- ❌ *"I already know SOLID/KISS/YAGNI definitions"* → The skills contain specific project contracts, smell checklists, and anti-patterns.
+- ❌ *"I already know SOLID/KISS/YAGNI definitions"* → The skills encode this project's thresholds (≤ 3 params, ≤ 300 lines, nesting ≤ 2), its "when NOT to apply" limits, and behavioral gates that differ from textbook defaults.
 - ❌ *"The task is small, so I can skip reading"* → Small tasks are where premature abstractions and flag parameters slip in.
 - ❌ *"I will write code first and check the skill later"* → Code written without the skill causes avoidable rework. Read first.
 
