@@ -1,6 +1,6 @@
 ---
 name: rigorous-engineering
-description: Use when debugging, fixing bugs, evaluating architecture/caching/auth/concurrency trade-offs, reviewing code, or before accepting a workaround — eliminates AI laziness, band-aid shortcuts, sycophancy, and unverified claims.
+description: Use when debugging, fixing bugs, reviewing code, evaluating architecture/caching/auth/concurrency trade-offs, or before accepting a workaround or claiming work is done.
 ---
 
 # Rigorous Engineering (Anti-Slop & Anti-Sycophancy)
@@ -28,7 +28,7 @@ LLMs naturally optimize for the path of least resistance: agreeing with flawed p
 
 | Problem | ❌ AI Slop Shortcut (Banned) | ✅ Senior Root-Cause Fix |
 |---|---|---|
-| Deferred props returning stale data on an SWR-cached page | Turn off SWR / add `no-store` to the entire page response | Keep SWR on the page shell; bypass cache (`no-store`) **only** on partial/deferred prop requests (e.g., `X-Inertia-Partial-Data`) + set `Vary` headers |
+| Stale data served from a cached page or response | Turn caching off for the whole page/endpoint (`no-store` everywhere) | Keep the cache where responses are safe to share; bypass or vary it **only** for the request variant that goes stale (e.g., partial/deferred/XHR requests identified by a header such as `X-Inertia-Partial-Data`), send `Vary` for that header, and keep user-specific responses `private` |
 | Intermittent type or linter error | Add `@ts-ignore`, `as any`, `// eslint-disable`, or relax `tsconfig` | Trace the mismatched contract and fix types/guards at the source |
 | Flaky or failing test | Weakening assertions, deleting edge-case tests, or mocking out the system under test | Fix timing, state isolation, or the real bug exposed by the test |
 | Unexpected runtime exception | Broad `try/catch` returning `null`, empty fallback, or swallowing error silently | Validate preconditions early; catch specific exceptions and propagate/surface actionable failures |
