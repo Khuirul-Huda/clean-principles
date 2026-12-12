@@ -54,7 +54,7 @@ def is_even(n: int) -> bool:
 - More than 2 levels of nesting
 - A function you can't explain in one sentence
 - A solution that needs a diagram to understand
-- Abstractions with only one concrete implementation
+- Abstractions with only one concrete implementation (unless it is an I/O boundary — see the table below)
 
 **Prefer:** Flat over nested. Explicit over clever. Boring over brilliant.
 
@@ -95,5 +95,6 @@ class DataExporter:
 | Need abstraction but no second use case | YAGNI > DRY |
 | Complex deduplication > simple duplication | KISS > DRY |
 | Clear future need with no retrofit path | DRY/SOLID > YAGNI |
+| I/O boundary (DB, network, clock) with one production implementation | SOLID > YAGNI — the test fake is the second implementation |
 
 **Rule of Three:** Duplicate once if unsure. When it appears a third time, extract it. (DRY timing heuristic)
