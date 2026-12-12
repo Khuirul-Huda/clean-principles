@@ -1,51 +1,62 @@
 #!/usr/bin/env node
-// clean-principles — Claude Code / Codex SessionStart activation hook
-// Emits the full Clean Principles enforcement ruleset into session context.
+// clean-principles — SessionStart hook
+// Injects the always-on ruleset into the session context, with skill paths made absolute so the
+// agent can open them regardless of the working directory.
+
+'use strict';
 
 const fs = require('fs');
 const path = require('path');
+const { PLATFORM, detectPlatform } = require('./lib/platform.cjs');
+const { rebaseSkillPaths } = require('../lib/rebase-skill-paths.cjs');
 
-const isCopilot = Boolean(process.env.COPILOT_PLUGIN_DATA);
-const isCodex = !isCopilot && Boolean(process.env.PLUGIN_DATA);
+const RULES_RELATIVE_PATH = path.join('rules', 'source', 'core-principles.md');
+const MISSING_FILE_CODES = new Set(['ENOENT', 'ENOTDIR']);
 
-const candidates = [
-  process.env.CLAUDE_PLUGIN_ROOT ? path.join(process.env.CLAUDE_PLUGIN_ROOT, 'AGENTS.md') : null,
-  path.join(__dirname, '..', 'AGENTS.md'),
-  path.join(__dirname, 'AGENTS.md')
-].filter(Boolean);
-
-let instructions = '';
-for (const candidate of candidates) {
+function readIfPresent(filePath) {
   try {
-    if (fs.existsSync(candidate)) {
-      instructions = fs.readFileSync(candidate, 'utf8');
-      break;
-    }
-  } catch (e) {}
+    return fs.readFileSync(filePath, 'utf8');
+  } catch (error) {
+    if (MISSING_FILE_CODES.has(error.code)) return null;
+    // e.g. EACCES: a real problem the user should see, not a merely absent file.
+    throw error;
+  }
 }
 
-if (!instructions) {
-  instructions = `
-# Clean Principles — Active Coding Standards & Quality Gates
-ACTIVE ON EVERY PROMPT:
-1. Ambiguity Gate: If scope is vague ("simple", "quick", "clean", "production-ready"), ask 1 targeted clarifying question before writing code.
-2. Functions: Maximum 3 parameters. Single responsibility. No flag parameters.
-3. Code Quality: Intention-revealing names. No magic numbers. No commented-out code. Catch specific exceptions. Return empty collections instead of null.
-4. Design: DRY (one source of truth), KISS (simple over clever), YAGNI (no unrequested abstractions), SOLID principles.
-5. Rigor: Fix root causes (never band-aid shortcuts), push back on flawed premises with evidence, audit failure modes, verify after final edit.
-`;
+function candidatePluginRoots() {
+  const roots = [process.env.CLAUDE_PLUGIN_ROOT, path.resolve(__dirname, '..')];
+  return [...new Set(roots.filter(Boolean))];
 }
 
-if (isCopilot) {
-  process.stdout.write(JSON.stringify({ additionalContext: instructions }));
-} else if (isCodex) {
-  process.stdout.write(JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: "SessionStart",
-      additionalContext: instructions
-    }
-  }));
-} else {
-  // Claude Code SessionStart accepts raw stdout context
+function loadRules() {
+  for (const pluginRoot of candidatePluginRoots()) {
+    const text = readIfPresent(path.join(pluginRoot, RULES_RELATIVE_PATH));
+    if (text !== null) return rebaseSkillPaths(text, path.join(pluginRoot, 'skills'));
+  }
+  return null;
+}
+
+function buildMissingRulesNotice() {
+  const skillsDirectory = path.resolve(__dirname, '..', 'skills');
+  return `Clean Principles: ${RULES_RELATIVE_PATH} was not found. Skills are under ${skillsDirectory}.`;
+}
+
+function emitInstructions(instructions) {
+  const platform = detectPlatform();
+
+  if (platform === PLATFORM.COPILOT) {
+    process.stdout.write(JSON.stringify({ additionalContext: instructions }));
+    return;
+  }
+  if (platform === PLATFORM.CODEX) {
+    const output = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: instructions } };
+    process.stdout.write(JSON.stringify(output));
+    return;
+  }
+  // Claude Code adds the raw stdout of a SessionStart hook to the session context.
   process.stdout.write(instructions);
 }
+
+if (require.main === module) emitInstructions(loadRules() ?? buildMissingRulesNotice());
+
+module.exports = { loadRules };
