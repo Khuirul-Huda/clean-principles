@@ -48,7 +48,7 @@ def calculate_total(order) -> float:
 ```
 
 **Function rules:**
-- ≤ 3 parameters (more = needs a parameter object)
+- ≤ 3 parameters (more = needs a parameter object). *Constructors that receive injected dependencies:* if one needs more than ~3 collaborators, treat it as an SRP smell and split the class — don't bundle the dependencies into a context object, which only hides them
 - No side effects beyond stated purpose
 - No flag arguments (`process(true)` → two functions)
 - Command/Query separation: either *do* something or *return* something, not both
@@ -101,8 +101,7 @@ class UserSession:
 **Files should be focused, coherent, and manageable at a single glance.**
 
 - **Target size:** ≤ 200–300 lines of code (soft limit 200, hard limit 400).
-- **Why?** A file > 300 lines is almost always a "God File" or "Kitchen Sink" that mixes multiple concerns (validation, domain logic, persistence, and formatting).
-- **The 30-Second Rule:** A developer should be able to scan an entire file and understand its complete mental model in under 30 seconds.
+- **Why?** A file > 300 lines is almost always a "God File" that mixes concerns (validation, domain logic, persistence, formatting). The **30-Second Rule:** a developer should grasp a file's whole mental model in under 30 seconds.
 
 ```python
 # ❌ BAD: 500-line "God File" order_manager.py
@@ -231,7 +230,7 @@ i += 1
 new_process(data)
 
 # ✅ GOOD: Explains business reason (non-obvious)
-# Retry exactly 3 times per PCI-DSS §3.2 compliance requirement
+# The provider locks the card after 3 failed attempts; a 4th would block the customer
 MAX_PAYMENT_RETRIES = 3
 
 # ✅ GOOD: Warns about non-obvious consequence
@@ -256,8 +255,7 @@ MAX_PAYMENT_RETRIES = 3
   def charge_payment(total): ...  # detail — below its caller
   ```
 - **Horizontal:** Keep lines short (≤ 120 chars). Don't align assignments — it's visual noise.
-- **One concept per line.** No `a = b = c = 0`.
-- **Blank lines** = paragraph breaks = logical separation.
+- **One concept per line** (no `a = b = c = 0`); blank lines are paragraph breaks between logical steps.
 
 ## Error Handling
 
@@ -286,33 +284,7 @@ def find_user(id: int) -> User:
 
 ## Ecosystem Idioms & Framework Conventions
 
-**"Write native-feeling code. Never transplant alien paradigms into a language that doesn't want them."**
-
-A senior engineer does not write Java in Python, C in Go, or procedural PHP in modern Laravel. Every ecosystem has community-tested patterns, conventions, and toolchains that must be respected.
-
-### 1. Language-Specific Idioms
-
-| Language | Anti-Pattern (Alien Paradigm) | Idiomatic Way (Native Paradigm) |
-|---|---|---|
-| **Python** | Index loops (`for i in range(len(arr)):`), Java getters/setters (`get_name()`) | Direct iteration (`for item in arr:` / `enumerate()`), `@property`, context managers (`with`). Follow PEP 8. |
-| **TypeScript / React** | In-place mutations (`user.status = 'ACTIVE'`), `any` types, ignoring hook deps | Immutability (`{ ...user, status: 'ACTIVE' }`), discriminated unions, strict null checks, Rules of Hooks. |
-| **Go** | Deep inheritance, panicking for flow control, stuttering names (`user.UserService`) | Small interfaces (1-2 methods), explicit error handling (`if err != nil`), concise naming (`user.Service`). |
-| **PHP / Laravel** | Raw DB queries in controllers, bypassing FormRequests, ignoring Eloquent | Eloquent relationships, FormRequest validation, API Resources, Service Container injection. Follow PSR-12. |
-| **Rust** | Overusing `.clone()` / `Rc<RefCell<T>>` to bypass borrow checker | Idiomatic borrowing (`&str`, `&[T]`), pattern matching, `Result`/`Option` combinators (`?`, `.map()`). |
-
-### 2. Framework & Tooling Inspection Protocol
-
-Before generating code in any project:
-1. **Inspect Toolchain Configs First:** Always check existing linter/formatter/compiler configs before writing a single line:
-   - `tsconfig.json` (path aliases like `@/*`, strict mode)
-   - `.eslintrc` / `biome.json` / `.prettierrc` (formatting, semi-colons, quotes)
-   - `phpstan.neon` / `pint.json` / `phpcs.xml` (PHP static analysis & style)
-   - `pyproject.toml` / `ruff.toml` / `setup.cfg` (Python tooling)
-2. **Follow the Neighbor Rule (Consistency Wins):**
-   - If existing files use kebab-case (`order-card.tsx`), do not introduce PascalCase (`OrderCard.tsx`).
-   - Match existing architecture: if the project uses Feature-Sliced Design or Hexagonal Architecture, follow that structure.
-3. **Use Framework-Native Primitives:**
-   - Don't write custom array utilities if the framework provides them (e.g., Laravel Collections `collect()`, native JS `Array.prototype` methods, Python `itertools`).
+**Write native-feeling code — never transplant paradigms from another language (Java in Python, C in Go).** Before generating code in any project, read its toolchain configs (`tsconfig.json`, `.eslintrc`/`biome.json`, `pyproject.toml`, `phpstan.neon`, ...) and follow the neighboring files' conventions: consistency wins over personal preference. Per-language anti-patterns vs idioms (Python, TypeScript/React, Go, PHP/Laravel, Rust) and the full inspection protocol: [`references/ecosystem-idioms.md`](references/ecosystem-idioms.md).
 
 ## Quick Self-Check
 
