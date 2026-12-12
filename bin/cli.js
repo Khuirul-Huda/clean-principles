@@ -2,152 +2,85 @@
 
 /**
  * clean-principles CLI installer
- * Installs Senior Engineer principles, rules, and skills into any project.
+ * Puts the always-on rules (AGENTS.md), the Cursor rule, and the skills into a project.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ACTION, UsageError, parseArgs } from '../lib/cli/args.js';
+import { exitCodeFor, formatFooter, formatResult } from '../lib/cli/report.js';
+import { runInstall } from '../lib/cli/run-install.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const PACKAGE_ROOT = path.resolve(__dirname, '..');
+const EXIT_OK = 0;
+const EXIT_USAGE = 2;
+const PACKAGE_ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
-const packageJson = JSON.parse(
-  fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8')
-);
+function readPackageVersion() {
+  const manifest = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8'));
+  return manifest.version;
+}
 
-const args = process.argv.slice(2);
-
-function showHelp() {
-  console.log(`
-🧼 clean-principles v${packageJson.version}
+function buildHelpText(version) {
+  return `
+🧼 clean-principles v${version}
 Senior-level software engineering standards for AI coding agents.
 
 Usage:
   npx clean-principles [options] [target-directory]
 
 Options:
-  -f, --force        Overwrite existing files without prompting
-  --agents-only      Only install AGENTS.md
+  -f, --force        Replace the .cursor rule and skill files when they differ from this
+                     version (AGENTS.md is merged, never replaced)
+  --agents-only      Only install AGENTS.md (a managed block; your own content is kept)
   --cursor-only      Only install .cursor/rules/clean-principles.mdc
   --skills-only      Only install .agents/skills/
   -v, --version      Show version
   -h, --help         Show this help message
 
-Supported AI Agents:
-  Cursor, Claude Code, OpenAI Codex, Google Antigravity, GitHub Copilot, Windsurf, Aider
-`);
+The rules point at .agents/skills/, so install the skills too (the default).
+Which agent reads which file is up to the agent; see "Verification" in the README.
+`;
 }
 
-if (args.includes('-h') || args.includes('--help')) {
-  showHelp();
-  process.exit(0);
-}
+function install(options, version) {
+  const targetDirectory = path.resolve(process.cwd(), options.targetDirectory ?? '.');
+  console.log(`\n🧼 clean-principles v${version}`);
+  console.log(`Target: ${path.relative(process.cwd(), targetDirectory) || '.'}\n`);
 
-if (args.includes('-v') || args.includes('--version')) {
-  console.log(`v${packageJson.version}`);
-  process.exit(0);
-}
-
-const isForce = args.includes('-f') || args.includes('--force');
-const isAgentsOnly = args.includes('--agents-only');
-const isCursorOnly = args.includes('--cursor-only');
-const isSkillsOnly = args.includes('--skills-only');
-const isSelective = isAgentsOnly || isCursorOnly || isSkillsOnly;
-
-const targetArg = args.find((arg) => !arg.startsWith('-'));
-const targetDir = targetArg ? path.resolve(process.cwd(), targetArg) : process.cwd();
-
-function ensureDirectory(dirPath) {
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
-  }
-}
-
-function copyFileSafe(srcPath, destPath, force) {
-  if (!fs.existsSync(srcPath)) {
-    return { status: 'missing', path: destPath };
-  }
-
-  if (fs.existsSync(destPath) && !force) {
-    return { status: 'skipped', path: destPath };
-  }
-
-  ensureDirectory(path.dirname(destPath));
-  fs.copyFileSync(srcPath, destPath);
-  return { status: 'installed', path: destPath };
-}
-
-function copyDirectorySafe(srcDir, destDir, force) {
-  if (!fs.existsSync(srcDir)) {
-    return { status: 'missing', count: 0 };
-  }
-
-  ensureDirectory(destDir);
-  const entries = fs.readdirSync(srcDir, { withFileTypes: true });
-  let count = 0;
-
-  for (const entry of entries) {
-    const srcEntry = path.join(srcDir, entry.name);
-    const destEntry = path.join(destDir, entry.name);
-
-    if (entry.isDirectory()) {
-      const subResult = copyDirectorySafe(srcEntry, destEntry, force);
-      count += subResult.count;
-      continue;
-    }
-
-    if (fs.existsSync(destEntry) && !force) {
-      continue;
-    }
-
-    fs.copyFileSync(srcEntry, destEntry);
-    count++;
-  }
-
-  return { status: 'installed', count };
-}
-
-console.log(`\n🧼 clean-principles v${packageJson.version}`);
-console.log(`Target: ${path.relative(process.cwd(), targetDir) || '.'}\n`);
-
-const results = [];
-
-// 1. Install AGENTS.md
-if (!isSelective || isAgentsOnly) {
-  const agentsSrc = path.join(PACKAGE_ROOT, 'AGENTS.md');
-  const agentsDest = path.join(targetDir, 'AGENTS.md');
-  results.push({ name: 'AGENTS.md', ...copyFileSafe(agentsSrc, agentsDest, isForce) });
-}
-
-// 2. Install Cursor rule
-if (!isSelective || isCursorOnly) {
-  const cursorSrc = path.join(PACKAGE_ROOT, '.cursor', 'rules', 'clean-principles.mdc');
-  const cursorDest = path.join(targetDir, '.cursor', 'rules', 'clean-principles.mdc');
-  results.push({ name: '.cursor/rules/clean-principles.mdc', ...copyFileSafe(cursorSrc, cursorDest, isForce) });
-}
-
-// 3. Install Skills into .agents/skills/
-if (!isSelective || isSkillsOnly) {
-  const skillsSrc = path.join(PACKAGE_ROOT, 'skills');
-  const skillsDest = path.join(targetDir, '.agents', 'skills');
-  const skillsRes = copyDirectorySafe(skillsSrc, skillsDest, isForce);
-  results.push({
-    name: '.agents/skills/ (7 modular skills)',
-    status: skillsRes.status,
-    detail: `${skillsRes.count} files`
+  const results = runInstall({
+    packageRoot: PACKAGE_ROOT,
+    targetDirectory,
+    overwrite: options.overwrite,
+    parts: options.parts,
   });
+
+  results.forEach((result) => console.log(formatResult(result)));
+  console.log(`\n${formatFooter(results).join('\n')}\n`);
+  return exitCodeFor(results);
 }
 
-// Summary
-for (const res of results) {
-  const symbol = res.status === 'installed' ? '✔' : res.status === 'skipped' ? '↷' : '✖';
-  const label = res.status === 'skipped' ? 'already exists (use -f to overwrite)' : 'installed';
-  const detail = res.detail ? ` [${res.detail}]` : '';
-  console.log(`  ${symbol} ${res.name}: ${label}${detail}`);
+function parseOptions(argv) {
+  try {
+    return { options: parseArgs(argv) };
+  } catch (error) {
+    if (!(error instanceof UsageError)) throw error;
+    return { usageMessage: error.message };
+  }
 }
 
-console.log(`
-✨ clean-principles is active!
-AI coding agents will now apply Senior Engineer standards across your codebase.\n`);
+function main(argv) {
+  const { options, usageMessage } = parseOptions(argv);
+  if (usageMessage) {
+    console.error(`${usageMessage}\nRun with --help for usage.`);
+    return EXIT_USAGE;
+  }
+
+  const version = readPackageVersion();
+  if (options.action === ACTION.HELP) console.log(buildHelpText(version));
+  else if (options.action === ACTION.VERSION) console.log(`v${version}`);
+  else return install(options, version);
+  return EXIT_OK;
+}
+
+process.exitCode = main(process.argv.slice(2));
