@@ -44,14 +44,16 @@ class UserMailer:
 **Extend behavior by adding new code, not modifying existing code.**
 
 ```python
+import math
+
 # ❌ BAD: Add new shape? Edit this function.
 def area(shape):
-    if shape.type == "circle": return π * shape.r**2
+    if shape.type == "circle": return math.pi * shape.r**2
     if shape.type == "rect": return shape.w * shape.h
 
 # ✅ GOOD: Add new shape? Just add a new class.
 class Circle:
-    def area(self): return π * self.r**2
+    def area(self): return math.pi * self.r**2
 
 class Rectangle:
     def area(self): return self.w * self.h
@@ -68,15 +70,23 @@ class Rectangle:
     def set_height(self, h): self.height = h
 
 class Square(Rectangle):
-    def set_width(self, w): self.width = self.height = w  # Surprise!
+    def set_width(self, w): self.width = self.height = w   # Surprise: also changes height
+    def set_height(self, h): self.width = self.height = h  # Surprise: also changes width
+
+def stretch(rect: Rectangle):
+    rect.set_width(5)
+    rect.set_height(2)
+    assert rect.width * rect.height == 10  # holds for Rectangle; fails for Square (area is 4)
 
 # ✅ GOOD: Don't inherit Rectangle — use a shared abstraction
+from abc import ABC, abstractmethod
+
 class Shape(ABC):
     @abstractmethod
     def area(self) -> float: ...
 
 class Circle(Shape):
-    def area(self) -> float: return π * self.r ** 2  # No surprises
+    def area(self) -> float: return math.pi * self.r ** 2  # No surprises
 
 class Square(Shape):
     def area(self) -> float: return self.side ** 2   # No surprises
@@ -127,7 +137,7 @@ class OrderService:
 | Situation | Guidance |
 |-----------|----------|
 | Script or utility < ~200 lines | Skip it — SOLID adds boilerplate without benefit |
-| Only one concrete implementation | Don't apply DIP/OCP yet (YAGNI wins) |
+| Only one concrete implementation | Don't apply DIP/OCP yet (YAGNI wins) — except at I/O boundaries (DB, network, clock), where the test fake is the second implementation |
 | Splitting a class makes it *harder* to read | SRP is served, but clarity isn't — reconsider |
 | Prototype / proof of concept | Write it dirty first, refactor when it survives |
 
