@@ -204,7 +204,7 @@ class EnrollmentService:
 
 | Skill | Trigger / When to Apply | Focus Areas |
 |---|---|---|
-| [`rigorous-engineering`](./skills/rigorous-engineering/SKILL.md) | Debugging, bugfixes, reviews, caching/auth/concurrency trade-offs | Root-Cause Fixes, Anti-Sycophancy Pushback, Boundary Audit, Proof-Based Completion |
+| [`rigorous-engineering`](./skills/rigorous-engineering/SKILL.md) | Debugging, bugfixes, reviews, caching/auth/concurrency trade-offs, webhooks & payments, deployment hardening | Root-Cause Fixes, Anti-Sycophancy Pushback, Boundary Audit, The Three Questions, How to Break It, Proof-Based Completion |
 | [`clean-code`](./skills/clean-code/SKILL.md) | Naming, writing functions, refactoring messy code | 300-Line Rule, Guard Clauses, Senior 10+ YoE Standard, Ecosystem Idioms |
 | [`solid-principles`](./skills/solid-principles/SKILL.md) | Designing classes/modules, interfaces, coupling | SRP, OCP, LSP, ISP, Dependency Inversion (DIP) |
 | [`dry-kiss-yagni`](./skills/dry-kiss-yagni/SKILL.md) | Seeing duplication, premature abstraction | Single Source of Truth, Simplest Solution, No "Just-in-Case" code |
@@ -270,7 +270,7 @@ clean-principles/
 ├── AGENTS.md / CLAUDE.md           # Generated from the same source
 ├── .cursor/rules/                  # Generated: Cursor alwaysApply rule
 ├── skills/                         # 8 principle skills
-│   ├── rigorous-engineering/       # Root-cause fixes, anti-sycophancy & verification
+│   ├── rigorous-engineering/       # Root-cause fixes & verification; references/deployment-hardening.md
 │   ├── clean-code/                 # references/ecosystem-idioms.md: per-language idioms
 │   ├── solid-principles/
 │   ├── dry-kiss-yagni/

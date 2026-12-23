@@ -14,6 +14,8 @@ const SHOULD_ROUTE = [
   ['buatkan fungsi sederhana untuk hitung diskon', ['clarify-before-build']],
   ['make it work', ['clarify-before-build']],
   ['implement retry with exponential backoff for the client', ['rigorous-engineering']],
+  ['write a rootless distroless Dockerfile', ['rigorous-engineering']],
+  ['tambahkan whitelist IP untuk webhook', ['rigorous-engineering']],
   ['tolong review kode ini, ada kesalahan', ['rigorous-engineering']],
   ['the checkout test is flaky and sometimes fails', ['rigorous-engineering', 'testing-principles']],
   ['refactor this class to follow SOLID', ['clean-code', 'solid-principles']],

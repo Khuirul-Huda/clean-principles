@@ -101,7 +101,7 @@
 | Domain / Task Trigger | When to Read Full Skill | Relative File Path |
 |---|---|---|
 | **`clarify-before-build`** | Requirements contain ambiguous scope words (`"simple"`, `"quick"`, `"clean"`, `"production-ready"`). | `skills/clarify-before-build/SKILL.md` |
-| **`rigorous-engineering`** | Debugging, bugfixes, reviews, caching/auth/concurrency issues, or architecture trade-offs. | `skills/rigorous-engineering/SKILL.md` |
+| **`rigorous-engineering`** | Debugging, bugfixes, reviews, caching/auth/concurrency issues, webhooks, payments, multi-tenant data, deployment hardening, or architecture trade-offs. | `skills/rigorous-engineering/SKILL.md` |
 | **`solid-principles`** | Designing/refactoring classes, interfaces, inheritance, or high coupling. | `skills/solid-principles/SKILL.md` |
 | **`architecture-principles`** | Designing system structure, service/module boundaries, layers, or hexagonal arch. | `skills/architecture-principles/SKILL.md` |
 | **`testing-principles`** | Writing, fixing, or designing unit/integration tests or test doubles. | `skills/testing-principles/SKILL.md` |
@@ -124,3 +124,4 @@ Before completing any code generation or edit, verify:
 3. Are there magic numbers or unrequested abstractions?
 4. Is any file exceeding 300 lines or any function nested more than 2 levels deep?
 5. Does this fix the root cause (not a band-aid shortcut), handle failure modes/boundaries, and pass real checks run after the last edit?
+6. For shared data, money, or public endpoints: whose data is this, what if it runs twice, and who can call it? Then try to break it: get it for free, or see someone else's data.

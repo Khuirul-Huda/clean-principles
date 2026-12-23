@@ -33,6 +33,7 @@ const SKILL_ROUTES = [
         'swr', 'auth(?:entication|orization)?', 'security', 'vulnerab\\w+', 'review', 'audit',
         'trade-?offs?', 'workaround', 'band-?aid', 'hotfix', 'root cause', 'retr(?:y|ies)',
         'backoff', 'timeouts?', 'idempoten\\w+', 'transactions?', 'webhooks?', 'payments?',
+        'multi-?tenan(?:t|cy)', 'rootless', 'distroless', 'dockerfile', 'allow-?lists?', 'white-?lists?',
         'galat', 'kesalahan', 'gagal',
       ),
     ],
